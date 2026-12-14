@@ -9,14 +9,19 @@ Made by [JKey Motion](https://jkeymotion.com). Free and open source.
 ## What it does
 
 **In Photoshop**
-- **Push Layers**: send the selected layers to After Effects as separate layers.
-- **Send as PSD**: send the document as a PSD and import it as a composition.
-- **Send Artboard**: send an artboard to After Effects as its own composition.
+- **Push Layers**: send the selected layers to After Effects, with text and shapes still editable.
+- **Push as Image**: send your selection as one image.
+- **Send as PSD**: send the whole file and import it as a comp.
+- **Artboard as Comp**: send an artboard as a comp, with groups as nested comps.
+- **Send Artboard**: send an artboard as one image.
 
 **In Illustrator**
-- **Push**: send the selected artwork to After Effects as layers.
-- **Send as AI**: send the document as an AI file and import it.
-- **Push as Image**: send the selection as an image layer.
+- **Push**: send the selected artwork, with text and shapes still editable.
+- **Push Separated**: send each object on its own layer.
+- **Push as Image**: send your selection as one image.
+- **Push Images Separated**: send each object as its own image.
+- **Send as AI**: send the file as vectors that stay sharp at any size.
+- **Send Artboard**: send an artboard as a PNG, for reference.
 
 ## Download
 

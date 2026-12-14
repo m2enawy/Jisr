@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<!-- Jisr - made by JKey Motion (jkeymotion.com) - free & open source, MIT License -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #323232; color: #ddd;
+    font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+  .wrap { padding: 10px; }
+  .hidden { display: none; }
+  .label { margin: 10px 0 6px; color: #9a9a9a; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .label:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tool {
+    width: 52px; height: 52px; padding: 0; border: 1px solid #4a4a4a; border-radius: 8px;
+    background: #3c3c3c; color: #e8e8e8; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .12s, border-color .12s, transform .05s;
+  }
+  .tool svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .tool:hover { background: #4a4a4a; border-color: #6a6a6a; }
+  .tool:active { transform: scale(.96); background: #2f2f2f; }
+  .tool.primary { background: #2d8ceb; border-color: #2d8ceb; color: #fff; }
+  .tool.primary:hover { background: #1a73cf; border-color: #1a73cf; }
+  .tool.toggle.on { background: #1f4f7f; border-color: #2d8ceb; color: #8fc4ff; }
+  .busy .tool { opacity: .55; cursor: progress; }
+
+  #status { margin-top: 12px; min-height: 16px; line-height: 1.4; }
+  .ok { color: #6fcf6f; }
+  .err { color: #ff7b7b; }
+
+  /* tooltip */
+  #ver { margin-top: 8px; font-size: 10.5px; color: #777; }
+  #ver.warn { color: #ffb454; }
+  #tip { position: fixed; z-index: 10; max-width: 210px; padding: 8px 10px; border-radius: 6px;
+    background: #1b1b1b; border: 1px solid #555; color: #eee; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+    pointer-events: none; line-height: 1.5; }
+  #tip b { display: block; margin-bottom: 3px; color: #8fc4ff; font-size: 12px; }
+  #tip span { display: block; font-size: 11.5px; color: #cfcfcf; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Illustrator -->
+  <div id="ilst" class="hidden">
+    <div class="label">Push</div>
+    <div class="row">
+      <button class="tool primary" id="push" data-title="Push"
+        data-tip="Shapes as one shape layer, text as live text.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="12" height="14" rx="2"/><path d="M12 12h9M18 8l4 4-4 4"/></svg>
+      </button>
+      <button class="tool" id="sep" data-title="Push Separated"
+        data-tip="Each object on its own layer, anchor centered.">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="tool" id="img" data-title="Push as Image"
+        data-tip="The whole selection as one PNG.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 3.5 3.5 2.5-2.5L20 17"/></svg>
+      </button>
+      <button class="tool" id="imgsep" data-title="Push Images Separated"
+        data-tip="Each object as its own PNG, in place.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="10" height="9" rx="2"/><circle cx="7" cy="7" r="1.2"/><rect x="10.5" y="11.5" width="10" height="9" rx="2"/><path d="M11.5 19l3-3 2 2 1.5-1.5 2 2"/></svg>
+      </button>
+      <button class="tool" id="asai" data-title="Send as AI"
+        data-tip="Selection as an AI file. Stays sharp when scaled.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><text x="12" y="16" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none" font-family="Segoe UI, Arial, sans-serif">Ai</text></svg>
+      </button>
+      <button class="tool" id="abai" data-title="Send Artboard"
+        data-tip="The active artboard as one PNG.">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Photoshop -->
+  <div id="psui" class="hidden">
+    <div class="label">Push</div>
+    <div class="row">
+      <button class="tool primary" id="pslayers" data-title="Push Layers"
+        data-tip="Each layer on its own. Text stays editable.">
+        <svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg>
+      </button>
+      <button class="tool" id="psimg" data-title="Push as Image"
+        data-tip="Each layer as a PNG, with its styles.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 3.5 3.5 2.5-2.5L20 17"/></svg>
+      </button>
+      <button class="tool" id="pspsdfile" data-title="Send as PSD"
+        data-tip="Selected layers as a PSD, styles kept.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><text x="12" y="16" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none" font-family="Segoe UI, Arial, sans-serif">Ps</text></svg>
+      </button>
+      <button class="tool" id="abcomp" data-title="Artboard as Comp"
+        data-tip="Artboard as a comp. Groups become precomps.">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M7.5 9.5l4.5-2.5 4.5 2.5-4.5 2.5z"/><path d="M7.5 13l4.5 2.5 4.5-2.5"/></svg>
+      </button>
+      <button class="tool" id="abps" data-title="Send Artboard"
+        data-tip="The artboard as one PNG.">
+        <svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="status"></div>
+  <div id="ver"></div>
+</div>
+
+<div id="tip" class="hidden"><b id="tipTitle"></b><span id="tipText"></span></div>
+
+<script>
+  var statusEl = document.getElementById("status");
+  function setStatus(text, cls) {
+    statusEl.className = cls || "";
+    statusEl.textContent = text;
+  }
+
+  // ---- host (Illustrator / Photoshop) ----
+  var host = "";
+  try { host = JSON.parse(window.__adobe_cep__.getHostEnvironment()).appName; } catch (e) {}
+  if (host === "PHXS" || host === "PHSP") document.getElementById("psui").className = "";
+  else document.getElementById("ilst").className = "";
+
+  // ---- version check: the panel and the host script must match (otherwise restart the app) ----
+  var PANEL_VER = "1.28.2";
+  (function () {
+    var v = document.getElementById("ver");
+    v.textContent = "Jisr v" + PANEL_VER + " \u00b7 by JKey Motion";
+    try {
+      window.__adobe_cep__.evalScript("typeof jisrVersion === 'function' ? jisrVersion() : 'old'", function (r) {
+        if (r !== PANEL_VER) {
+          v.textContent = "Jisr v" + PANEL_VER + " - the script loaded in the app is outdated (" + r + "). Quit and reopen the app.";
+          v.className = "warn";
+        }
+      });
+    } catch (e) {}
+  })();
+
+  // ---- running a script ----
+  var busy = false;
+  function run(fn) {
+    if (busy) return;
+    busy = true;
+    document.body.className = "busy";
+    setStatus("Working...");
+    window.__adobe_cep__.evalScript(fn, function (res) {
+      busy = false;
+      document.body.className = "";
+      if (res && res.indexOf("OK:") === 0) {
+        var rest = res.substring(3);
+        setStatus("Done: " + rest + (/^\d+$/.test(rest) ? " item(s)" : ""), "ok");
+      } else {
+        setStatus((res || "Unknown error").replace(/^ERR:/, ""), "err");
+      }
+    });
+  }
+
+  // ---- buttons ----
+  function on(id, fn) { document.getElementById(id).onclick = fn; }
+  on("push",  function () { run("sendToAE('combined')"); });
+  on("sep",   function () { run("sendToAE('separated')"); });
+  on("img",   function () { run("sendImageToAE()"); });
+  on("asai",  function () { run("sendFileToAE('ai')"); });
+  on("pslayers",  function () { run("sendPSToAE(true)"); });
+  on("pspsdfile", function () { run("sendPSDFromPS()"); });
+  on("psimg", function () { run("sendPSImagesToAE()"); });
+  on("imgsep", function () { run("sendImagesSeparatedToAE()"); });
+  on("abai", function () { run("sendArtboardToAE()"); });
+  on("abps", function () { run("sendPSArtboardToAE()"); });
+  on("abcomp", function () { run("sendPSArtboardCompToAE()"); });
+
+  // ---- tooltips ----
+  var tip = document.getElementById("tip");
+  var tipTitle = document.getElementById("tipTitle");
+  var tipText = document.getElementById("tipText");
+
+  function showTip(btn) {
+    var extra = "";
+    tipTitle.textContent = btn.getAttribute("data-title");
+    tipText.textContent = btn.getAttribute("data-tip") + extra;
+    tip.className = "";
+    var r = btn.getBoundingClientRect();
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(Math.max(6, r.left), Math.max(6, window.innerWidth - w - 6));
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 4) top = Math.max(4, r.top - h - 6);
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  }
+  function hideTip() { tip.className = "hidden"; }
+
+  var tools = document.getElementsByClassName("tool");
+  for (var i = 0; i < tools.length; i++) {
+    tools[i].onmouseenter = (function (b) { return function () { showTip(b); }; })(tools[i]);
+    tools[i].onmouseleave = hideTip;
+  }
+</script>
+</body>
+</html>
